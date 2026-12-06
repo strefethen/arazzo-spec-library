@@ -374,3 +374,25 @@ specs:
       - python3 scripts/verify.py apple.testflight-build-inspection
       - python3 -m unittest discover -s tests -p 'test_*.py'
       - python3 scripts/verify.py
+  - id: giky.task-recovery
+    provider: giky
+    category: asynchronous-task-recovery
+    description: Poll an existing video task by its saved ID with one bounded retry and no creation request.
+    path: specs/giky/task-recovery.arazzo.yaml
+    arazzo: "1.0.0"
+    tier: hermetic
+    read_only: true
+    live_policy: fixture-only
+    compatibility: arazzo-cli 0.8.2+
+    openapi: [fixtures/openapi/giky/task-status.yaml]
+    workflows: [giky-task-recovery]
+    env: []
+    tests: tests/scenarios/giky.task-recovery.yaml
+    examples:
+      quickstart:
+        description: Preview the fixture request without network access.
+        command: >-
+          arazzo-cli --json run specs/giky/task-recovery.arazzo.yaml giky-task-recovery
+          --dry-run --strict-inputs --max-redirects 0 --step recover-task
+          --input task_id=12345678-1111-4111-8111-123456789abc
+        jq: views/giky.task-recovery.summary.jq

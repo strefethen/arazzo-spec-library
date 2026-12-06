@@ -1,0 +1,45 @@
+arazzo: 1.0.0
+info:
+  title: Resume a Giky video task by its saved ID
+  version: 1.0.0
+  description: Read the same task again if the local fixture returns needs_review. Stop on a completed task or an error.
+sourceDescriptions:
+  - name: giky
+    type: openapi
+    url: ../../fixtures/openapi/giky/task-status.yaml
+workflows:
+  - workflowId: giky-task-recovery
+    summary: Read a saved task ID and allow one bounded status retry.
+    inputs:
+      type: object
+      required: [task_id]
+      properties:
+        task_id: {type: string, format: uuid}
+    steps:
+      - stepId: recover-task
+        operationId: $sourceDescriptions.giky.getTask
+        parameters:
+          - {name: id, in: path, value: $inputs.task_id}
+          - {name: Accept, in: header, value: application/json}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/id == $inputs.task_id
+          - condition: $response.body#/status == 'succeeded'
+          - condition: '!($response.body#/outputs/0 == null)'
+        onFailure:
+          - name: retry-review
+            type: retry
+            retryLimit: 1
+            retryAfter: 0
+            criteria:
+              - condition: $statusCode == 200
+              - condition: $response.body#/id == $inputs.task_id
+              - condition: $response.body#/status == 'needs_review'
+        outputs:
+          task_id: $response.body#/id
+          status: $response.body#/status
+          outputs: $response.body#/outputs
+    outputs:
+      task_id: $steps.recover-task.outputs.task_id
+      status: $steps.recover-task.outputs.status
+      outputs: $steps.recover-task.outputs.outputs

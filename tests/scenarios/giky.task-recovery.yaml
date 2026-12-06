@@ -1,0 +1,49 @@
+cases:
+  - name: review-then-success
+    workflow: giky-task-recovery
+    inputs: {task_id: 12345678-1111-4111-8111-123456789abc}
+    requests:
+      - method: GET
+        path: /v1/tasks/12345678-1111-4111-8111-123456789abc
+        query: {}
+        headers: {accept: application/json}
+        absent_headers: [Authorization]
+        response:
+          status: 200
+          body: {id: 12345678-1111-4111-8111-123456789abc, status: needs_review, outputs: [], error_code: null, created_at: '2026-12-06T00:00:00Z', updated_at: '2026-12-06T00:00:01Z'}
+      - method: GET
+        path: /v1/tasks/12345678-1111-4111-8111-123456789abc
+        query: {}
+        response:
+          status: 200
+          body: {id: 12345678-1111-4111-8111-123456789abc, status: succeeded, outputs: ['https://fixture.invalid/example.mp4'], error_code: null, created_at: '2026-12-06T00:00:00Z', updated_at: '2026-12-06T00:00:02Z'}
+    expect:
+      kind: success
+      outputs: {task_id: 12345678-1111-4111-8111-123456789abc, status: succeeded, outputs: ['https://fixture.invalid/example.mp4']}
+      view_contains: ['Succeeded task 12345678-1111-4111-8111-123456789abc']
+  - name: failed-task-stops
+    workflow: giky-task-recovery
+    inputs: {task_id: 12345678-1111-4111-8111-123456789abc}
+    requests:
+      - method: GET
+        path: /v1/tasks/12345678-1111-4111-8111-123456789abc
+        query: {}
+        response:
+          status: 200
+          body: {id: 12345678-1111-4111-8111-123456789abc, status: failed, outputs: [], error_code: generation_failed, created_at: '2026-12-06T00:00:00Z', updated_at: '2026-12-06T00:00:01Z'}
+    expect:
+      kind: error
+      code: RUNTIME_SUCCESS_CRITERIA_FAILED
+  - name: mismatched-task-stops
+    workflow: giky-task-recovery
+    inputs: {task_id: 12345678-1111-4111-8111-123456789abc}
+    requests:
+      - method: GET
+        path: /v1/tasks/12345678-1111-4111-8111-123456789abc
+        query: {}
+        response:
+          status: 200
+          body: {id: '12345678-1111-4111-8111-123456789abd', status: needs_review, outputs: [], error_code: null, created_at: '2026-12-06T00:00:00Z', updated_at: '2026-12-06T00:00:01Z'}
+    expect:
+      kind: error
+      code: RUNTIME_SUCCESS_CRITERIA_FAILED

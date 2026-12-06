@@ -11,7 +11,7 @@ readable output views; the CLI repository owns the execution engine and tooling.
 
 ## Available Workflows
 
-The current corpus contains **12 workflows across 9 providers**. Every workflow
+The current corpus contains **15 workflows across 11 providers**. Every workflow
 has complete offline fixture tests; that is separate from live-provider proof.
 
 | Provider | Workflow | Live Use |
@@ -27,6 +27,7 @@ has complete offline fixture tests; that is separate from live-provider proof.
 | [vSphere](specs/vsphere/README.md) | Login -> unique scoped VM -> configuration, Tools and guest diagnosis -> logout | vSphere 8.0 U3 contract-based; synthetic fixtures; live execution unverified. Private endpoint/credentials required; session side effects |
 | [vSphere](specs/vsphere/README.md#cluster-configuration-and-inventory-assessment) | Login -> unique scoped cluster -> HA/DRS, returned root pool allocations/children, scoped host/VM inventory -> logout | vSphere 8.0 U3 contract-based; synthetic fixtures; live execution unverified. Configured allocations, not utilization or storage/network/placement proof; session side effects |
 | [vSphere](specs/vsphere/README.md#ovf-deployment-preparation) | Login -> scoped cluster/pool -> explicit OVF item -> target candidates -> OVF requirements -> logout | vSphere 8.0 U3 contract-based; synthetic fixtures; live execution unverified. No deployment or EULA acceptance; mappings and placement remain operator checks |
+| [Giky API](specs/giky/README.md) | Resume one saved task ID and allow one bounded read retry while it is under review | Loopback fixtures only; no live calls or media downloads |
 
 Provider READMEs document inputs, limits, copy-paste commands, and dated live
 observations. Package metadata and an absence of advisory records are **not a

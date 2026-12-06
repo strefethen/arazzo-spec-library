@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Giky task status offline fixture
+  version: 1.0.0
+  description: Subset of the Giky API for testing the task status response without a real service or API key.
+externalDocs:
+  url: https://gikyapi.com/openapi.json
+servers:
+  - url: https://giky-task-fixture.invalid
+paths:
+  /v1/tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getTask
+      responses:
+        '200':
+          description: Task state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, outputs, error_code, created_at, updated_at]
+                properties:
+                  id: {type: string, format: uuid}
+                  status:
+                    type: string
+                    enum: [queued, submitting, running, needs_review, succeeded, failed]
+                  outputs: {type: array, items: {type: string, format: uri}}
+                  error_code: {type: string, nullable: true}
+                  created_at: {type: string, format: date-time}
+                  updated_at: {type: string, format: date-time}
+        '404':
+          description: Task ID not found
